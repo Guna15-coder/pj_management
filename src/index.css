@@ -1,0 +1,30 @@
+@import "tailwindcss";
+
+/* Define your design tokens */
+@theme {
+    /* Light Colors */
+    --color-lightOrange: rgb(254, 228, 203);
+    --color-lightGreen: rgb(186, 243, 210);
+    --color-lightPink: rgb(255, 211, 226);
+    --color-lightPurple: rgb(232, 231, 252);
+    --color-lightYellow: rgb(255, 242, 128);
+    --color-lightGray: rgb(246, 246, 246);
+    --color-lightSky: rgb(178, 236, 254);
+    --color-lightCream: rgb(253, 233, 201);
+    --color-lightRed: rgb(227, 134, 134);
+    --color-lightBlue: rgb(217, 233, 254);
+
+    /* Mid Colors */
+    --color-midGray: rgb(215, 215, 215);
+    --color-mint: rgb(211, 255, 24);
+
+    /* Dark Colors */
+    --color-darkOrange: rgb(239, 116, 63);
+    --color-darkGreen: rgb(14, 205, 87);
+    --color-darkPink: rgb(237, 115, 170);
+    --color-darkPurple: rgb(108, 40, 178);
+    --color-darkBlue: rgb(57, 103, 179);
+    --color-darkRed: rgb(165, 57, 61);
+    --color-textHeader: rgb(27, 27, 27);
+    --color-textSubHeader: rgb(120, 120, 120);
+}
