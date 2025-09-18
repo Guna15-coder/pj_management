@@ -62,12 +62,7 @@ const projects = [
 const DashboardManagement = () => {
     const { role } = useOutletContext<{ role: string }>();
 
-    const [teamMembers] = useState([
-        { name: "Alice Johnson", role: "Frontend Developer", status: "Online" },
-        { name: "Mark Lee", role: "Backend Developer", status: "Away" },
-        { name: "Sara Khan", role: "QA Engineer", status: "Online" },
-    ]);
-
+    
     const lineData = [
         { name: "Jan", projects: 12 },
         { name: "Feb", projects: 19 },
@@ -213,7 +208,7 @@ const DashboardManagement = () => {
                                                 startAngle={90}
                                                 endAngle={-270}
                                             >
-                                                {pieData.map((entry, index) => (
+                                                {pieData.map((_entry, index) => (
                                                     <Cell key={`cell-${index}`} fill={pieColors[index % pieColors.length]} />
                                                 ))}
                                             </Pie>
@@ -286,7 +281,7 @@ const DashboardManagement = () => {
                                         {/* Team Avatars */}
                                         <div className="flex justify-between mt-1">
                                             <div className="flex ">
-                                                {project.team.map((member, i) => (
+                                                {project.team.map((member) => (
                                                     <Avatar>
                                                         <AvatarImage src={member.src} className="h-8 w-8 object-contain border-white bg-white shadow-sm -ml-2 first:ml-0" />
                                                         <AvatarFallback>CN</AvatarFallback>

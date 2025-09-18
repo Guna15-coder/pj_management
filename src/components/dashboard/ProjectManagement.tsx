@@ -111,7 +111,7 @@ const ProjectManagement = () => {
       ],
     },
   ]);
-  
+
 
   const [project] = useState<Project[]>([
     { id: 1, name: "Website Redesign", status: "In Progress", dueDate: "2025-10-15", owner: "Alice" },
@@ -148,10 +148,17 @@ const ProjectManagement = () => {
   const KanbanBoard = ({ tasks, projectId }: { tasks: any[]; projectId: number }) => (
     <DragDropContext onDragEnd={(result) => onDragEnd(result, projectId)}>
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-4">
-        {statuses.map((status) => (
+        {statuses.map((status, idx) => (
           <Droppable droppableId={status} key={status}>
             {(provided) => (
-              <Card ref={provided.innerRef} {...provided.droppableProps} className="rounded-2xl border-none shadow-md bg-gray-50">
+              <Card
+                ref={provided.innerRef}
+                {...provided.droppableProps}
+                // Add right border except for the last column
+                className={`rounded-2xl border-none shadow-none bg-transparent 
+              ${idx !== statuses.length - 1 ? "sm:border-r sm:border-gray-200" : ""}`}
+              >
+                {/* Column Header */}
                 <CardHeader>
                   <CardTitle
                     className={`text-md font-bold ${status === "Pending"
@@ -160,34 +167,57 @@ const ProjectManagement = () => {
                           ? "text-yellow-500"
                           : status === "Completed"
                             ? "text-green-600"
-                            : "text-gray-800" // fallback for unknown statuses
+                            : "text-gray-800"
                       }`}
                   >
                     {status}
                   </CardTitle>
-
                 </CardHeader>
+
+                {/* Tasks */}
                 <CardContent className="space-y-2 min-h-[120px]">
                   {tasks
                     .filter((t) => t.status === status)
                     .map((task, index) => (
-                      <Draggable draggableId={task.id.toString()} index={index} key={task.id}>
+                      <Draggable
+                        draggableId={task.id.toString()}
+                        index={index}
+                        key={task.id}
+                      >
                         {(provided, snapshot) => (
                           <div
                             ref={provided.innerRef}
                             {...provided.draggableProps}
                             {...provided.dragHandleProps}
-                            className={`p-3 bg-white rounded-xl border shadow-sm transition ${snapshot.isDragging ? "shadow-lg bg-purple-50" : "hover:shadow"
+                            className={`p-3 bg-white rounded-xl border transition 
+                          ${snapshot.isDragging
+                                ? "shadow-lg bg-purple-50"
+                                : "hover:shadow"
                               }`}
                           >
-                            <p className="text-xs px-2 bg-darkOrange max-w-max text-white rounded-full py-[0.5px]">UX Design</p>
+                            {/* Category */}
+                            <p className="text-xs px-2 bg-darkOrange max-w-max text-white rounded-full py-[0.5px]">
+                              UX Design
+                            </p>
+
+                            {/* Title & Description */}
                             <p className="font-bold mt-2">{task.title}</p>
                             <p className="font-medium">{task.description}</p>
+
+                            {/* Footer */}
                             <div className="flex justify-between">
-                              <p className="text-xs bg-red-800 max-w-max mt-2 px-2 py-[0.5px] text-white rounded-full">{task.deadline}</p>
+                              <p className="text-xs bg-red-800 max-w-max mt-2 px-2 py-[0.5px] text-white rounded-full">
+                                {task.deadline}
+                              </p>
                               <div className="flex text-xs gap-2">
-                                <p className="flex gap-1 items-center border rounded-lg px-1"><IoIosAttach /><span>12</span></p>
-                                <p className="flex gap-1 items-center border rounded-lg px-1"><FaFile /><span>5</span></p>
+                                <p className="flex gap-1 items-center border rounded-lg px-1">
+                                  <IoIosAttach />
+                                  <span>12</span>
+                                </p>
+                                <p className="flex gap-1 items-center border rounded-lg px-1">
+                                  <FaFile />
+                                  <span>5</span>
+                                </p>
                               </div>
                             </div>
                           </div>
@@ -205,6 +235,7 @@ const ProjectManagement = () => {
         ))}
       </div>
     </DragDropContext>
+
   );
 
   const TaskList = ({ tasks }: { tasks: any[] }) => (
