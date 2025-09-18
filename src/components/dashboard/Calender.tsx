@@ -4,17 +4,39 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { MoreVertical } from "lucide-react";
 
+// Types
+interface Meeting {
+  id: number;
+  title: string;
+  date: string;
+  tag: string;
+  priority: "Low" | "Medium" | "High";
+  members: number;
+}
+
+interface WeekDate {
+  date: string;
+  dayName: string;
+  dayNumber: number;
+}
+
+type Role = "project_manager" | "team_member" | "viewer";
+
+interface CalendarProps {
+  role?: Role;
+}
+
 // Helper: format date to YYYY-MM-DD
-const formatDate = (date) => date.toISOString().split("T")[0];
+const formatDate = (date: Date): string => date.toISOString().split("T")[0];
 
 // Helper: get week dates for timeline
-const getWeekDates = (selectedDate) => {
+const getWeekDates = (selectedDate: string): WeekDate[] => {
   const date = new Date(selectedDate);
   const dayOfWeek = date.getDay();
   const startOfWeek = new Date(date);
   startOfWeek.setDate(date.getDate() - dayOfWeek);
   
-  const weekDates = [];
+  const weekDates: WeekDate[] = [];
   for (let i = 0; i < 7; i++) {
     const weekDate = new Date(startOfWeek);
     weekDate.setDate(startOfWeek.getDate() + i);
@@ -27,13 +49,13 @@ const getWeekDates = (selectedDate) => {
   return weekDates;
 };
 
-const Calendar = ({ role = "project_manager" }) => {
+const Calendar: React.FC<CalendarProps> = ({ role = "project_manager" }) => {
   const today = new Date();
-  const [currentMonth, setCurrentMonth] = useState(today.getMonth());
-  const [currentYear, setCurrentYear] = useState(today.getFullYear());
-  const [selectedDate, setSelectedDate] = useState(formatDate(today));
+  const [currentMonth, setCurrentMonth] = useState<number>(today.getMonth());
+  const [currentYear, setCurrentYear] = useState<number>(today.getFullYear());
+  const [selectedDate, setSelectedDate] = useState<string>(formatDate(today));
 
-  const [meetings, setMeetings] = useState([
+  const [meetings, setMeetings] = useState<Meeting[]>([
     {
       id: 1,
       title: "Plan project launch",
@@ -85,16 +107,16 @@ const Calendar = ({ role = "project_manager" }) => {
   ]);
 
   // Get week dates for timeline
-  const weekDates = getWeekDates(selectedDate);
+  const weekDates: WeekDate[] = getWeekDates(selectedDate);
 
   // Filter meetings for selected week
-  const weekMeetings = meetings.filter(meeting => {
+  const weekMeetings = meetings.filter((meeting: Meeting) => {
     const meetingDate = formatDate(new Date(meeting.date));
-    return weekDates.some(day => day.date === meetingDate);
+    return weekDates.some((day: WeekDate) => day.date === meetingDate);
   });
 
   // Group meetings by date
-  const meetingsByDate = weekMeetings.reduce((acc, meeting) => {
+  const meetingsByDate: Record<string, Meeting[]> = weekMeetings.reduce((acc: Record<string, Meeting[]>, meeting: Meeting) => {
     const date = formatDate(new Date(meeting.date));
     if (!acc[date]) acc[date] = [];
     acc[date].push(meeting);
@@ -104,41 +126,47 @@ const Calendar = ({ role = "project_manager" }) => {
   // Get all days for current month
   const firstDay = new Date(currentYear, currentMonth, 1).getDay();
   const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
-  const daysArray = Array.from({ length: daysInMonth }, (_, i) => i + 1);
+  const daysArray: number[] = Array.from({ length: daysInMonth }, (_, i) => i + 1);
 
-  const monthNames = [
+  const monthNames: string[] = [
     "January", "February", "March", "April", "May", "June",
     "July", "August", "September", "October", "November", "December"
   ];
 
-  const handlePrevMonth = () => {
+  const handlePrevMonth = (): void => {
     if (currentMonth === 0) {
       setCurrentMonth(11);
-      setCurrentYear((y) => y - 1);
-    } else setCurrentMonth((m) => m - 1);
+      setCurrentYear((y: number) => y - 1);
+    } else setCurrentMonth((m: number) => m - 1);
   };
 
-  const handleNextMonth = () => {
+  const handleNextMonth = (): void => {
     if (currentMonth === 11) {
       setCurrentMonth(0);
-      setCurrentYear((y) => y + 1);
-    } else setCurrentMonth((m) => m + 1);
+      setCurrentYear((y: number) => y + 1);
+    } else setCurrentMonth((m: number) => m + 1);
   };
 
-  const handleDateClick = (day) => {
+  const handleDateClick = (day: number): void => {
     const dateStr = formatDate(new Date(currentYear, currentMonth, day));
     setSelectedDate(dateStr);
   };
 
-  const handleAddMeeting = () => {
+  const handleAddMeeting = (): void => {
     const title = prompt("Enter meeting title:");
     const dateStr = prompt("Enter date/time (YYYY-MM-DD HH:mm):", selectedDate + " 10:00");
     if (!title || !dateStr) return;
+    
     const date = new Date(dateStr.replace(" ", "T"));
-    setMeetings((prev) => [
+    if (isNaN(date.getTime())) {
+      alert("Invalid date format. Please use YYYY-MM-DD HH:mm");
+      return;
+    }
+    
+    setMeetings((prev: Meeting[]) => [
       ...prev,
       {
-        id: prev.length + 1,
+        id: Math.max(...prev.map(m => m.id), 0) + 1,
         title,
         date: date.toISOString(),
         tag: "General",
@@ -149,7 +177,7 @@ const Calendar = ({ role = "project_manager" }) => {
     setSelectedDate(formatDate(date));
   };
 
-  const getPriorityColor = (priority) => {
+  const getPriorityColor = (priority: Meeting["priority"]): string => {
     switch (priority) {
       case "High": return "bg-red-100 text-red-800 border-red-200";
       case "Medium": return "bg-yellow-100 text-yellow-800 border-yellow-200";
@@ -157,7 +185,7 @@ const Calendar = ({ role = "project_manager" }) => {
     }
   };
 
-  const getTagColor = (tag) => {
+  const getTagColor = (tag: string): string => {
     switch (tag) {
       case "Design Process": return "bg-purple-100 text-purple-800 border-purple-200";
       case "Research": return "bg-blue-100 text-blue-800 border-blue-200";
@@ -185,21 +213,21 @@ const Calendar = ({ role = "project_manager" }) => {
           </CardHeader>
           <CardContent className="pt-0">
             <div className="grid grid-cols-7 gap-1 text-center text-xs font-medium text-gray-500 mb-3">
-              {["S", "M", "T", "W", "T", "F", "S"].map((d) => (
+              {["S", "M", "T", "W", "T", "F", "S"].map((d: string) => (
                 <div key={d} className="py-2">
                   {d}
                 </div>
               ))}
             </div>
             <div className="grid grid-cols-7 gap-1 text-center text-sm">
-              {Array.from({ length: firstDay }).map((_, i) => (
+              {Array.from({ length: firstDay }).map((_, i: number) => (
                 <div key={`empty-${i}`} className="py-3" />
               ))}
-              {daysArray.map((day) => {
+              {daysArray.map((day: number) => {
                 const dateStr = formatDate(new Date(currentYear, currentMonth, day));
                 const isToday = formatDate(today) === dateStr;
                 const isSelected = selectedDate === dateStr;
-                const hasMeeting = meetings.some(m => formatDate(new Date(m.date)) === dateStr);
+                const hasMeeting = meetings.some((m: Meeting) => formatDate(new Date(m.date)) === dateStr);
                 
                 return (
                   <div
@@ -241,7 +269,7 @@ const Calendar = ({ role = "project_manager" }) => {
           <CardContent className="p-0">
             {/* Week Header */}
             <div className="grid grid-cols-7 border-b border-gray-100">
-              {weekDates.map((day, index) => (
+              {weekDates.map((day: WeekDate) => (
                 <div key={day.date} className="p-4 text-center border-r border-gray-100 last:border-r-0 bg-gray-50">
                   <div className="text-xs font-medium text-gray-600 mb-1">{day.dayName}</div>
                   <div className={`text-lg font-semibold ${
@@ -260,12 +288,12 @@ const Calendar = ({ role = "project_manager" }) => {
 
               {/* Meeting cards */}
               <div className="grid grid-cols-7 h-full">
-                {weekDates.map((day, dayIndex) => {
-                  const dayMeetings = meetingsByDate[day.date] || [];
+                {weekDates.map((day: WeekDate) => {
+                  const dayMeetings: Meeting[] = meetingsByDate[day.date] || [];
                   
                   return (
                     <div key={day.date} className="relative border-r border-gray-100 last:border-r-0 p-2">
-                      {dayMeetings.map((meeting, meetingIndex) => {
+                      {dayMeetings.map((meeting: Meeting, meetingIndex: number) => {
                         const time = new Date(meeting.date);
                         const topOffset = 60 + (meetingIndex * 140); // Stagger meetings vertically
                         
@@ -305,7 +333,7 @@ const Calendar = ({ role = "project_manager" }) => {
                             </div>
                             
                             <div className="flex items-center gap-1">
-                              {Array.from({ length: Math.min(meeting.members, 3) }).map((_, i) => (
+                              {Array.from({ length: Math.min(meeting.members, 3) }).map((_, i: number) => (
                                 <div key={i} className="w-6 h-6 rounded-full bg-gradient-to-br from-purple-400 to-pink-400 border-2 border-white -ml-1 first:ml-0"></div>
                               ))}
                               {meeting.members > 3 && (

@@ -67,7 +67,7 @@ const sidebarList = [
     name: "Calendar",
     icon: <SlCalender />,
     roles: ["project_manager", "developer"],
-    path: "/dashboard/calendar"
+    path: "/dashboard/calender"
   },
   {
     id: 12,
